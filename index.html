@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>浙江中考全科知识图谱 · 交互式复习地图</title>
+<title>浙江中考全科知识图谱 · 直链交互版</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -50,9 +50,7 @@
     align-items: center;
     gap: 10px;
   }
-  .search-box {
-    position: relative;
-  }
+  .search-box { position: relative; }
   .search-box input {
     background: rgba(255,255,255,0.12);
     border: 1px solid rgba(255,255,255,0.2);
@@ -154,7 +152,6 @@
     padding: 0 24px;
   }
 
-  /* Overview cards */
   .overview-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -199,7 +196,6 @@
     border-top: 1px dashed var(--border);
   }
 
-  /* Section Banner */
   .subject-banner {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -230,7 +226,6 @@
     border: 1px solid #e2e8f0;
   }
 
-  /* Workspace Split: Interactive Graph + Detail Panel */
   .graph-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
@@ -276,16 +271,10 @@
   .graph-node:hover rect { filter: drop-shadow(0 4px 10px rgba(15,23,42,0.15)); }
   .graph-node.selected rect { stroke-width: 2.8; }
 
-  /* Detail Panel */
   .detail-body {
     padding: 18px 20px;
     max-height: 620px;
     overflow-y: auto;
-  }
-  .detail-empty {
-    color: var(--muted);
-    font-size: 13.5px;
-    padding: 12px 0;
   }
   .detail-title-row {
     display: flex;
@@ -293,8 +282,31 @@
     align-items: flex-start;
     gap: 10px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
   }
   .detail-title-row h4 { font-size: 17px; color: #0f172a; }
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .copy-link-btn:hover { background: #e2e8f0; color: #0f172a; }
   .mastery-toggle {
     display: inline-flex;
     align-items: center;
@@ -312,6 +324,17 @@
     background: #dcfce7;
     border-color: #86efac;
     color: #166534;
+  }
+  .node-id-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-left: 6px;
+    border: 1px solid #e2e8f0;
+    font-weight: 500;
   }
   .detail-section { margin-top: 14px; }
   .detail-section h5 {
@@ -340,7 +363,6 @@
     color: #7c2d12;
   }
 
-  /* Cross links bar */
   .cross-links-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -360,7 +382,6 @@
     color: #334155;
   }
 
-  /* Structured Outline Cards */
   .modules-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
@@ -415,7 +436,7 @@
     background: #f8fafc;
   }
   details.node-acc summary::-webkit-details-marker { display: none; }
-  .acc-left { display: flex; align-items: center; gap: 8px; }
+  .acc-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .check-inline {
     width: 16px;
     height: 16px;
@@ -435,7 +456,6 @@
   }
   .pitfall-inline strong { display: block; margin-bottom: 4px; }
 
-  /* Search results */
   .search-panel {
     background: var(--surface);
     border: 1px solid #93c5fd;
@@ -453,7 +473,6 @@
   .search-hit:hover { background: #f8fafc; }
   mark { background: #fef08a; padding: 0 2px; border-radius: 3px; }
 
-  /* Full overview mindmap */
   .full-map-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -463,10 +482,33 @@
     overflow: hidden;
   }
 
-  /* Print styles */
+  @keyframes nodePulse {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); border-color: #2563eb; }
+    60% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); border-color: #2563eb; }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+  .deep-linked-flash { animation: nodePulse 1.5s ease-out 2; }
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   @media print {
     header { position: static; background: #fff !important; color: #000 !important; box-shadow: none; border-bottom: 2px solid #000; }
-    .header-controls, nav.tabs, .btn-ghost { display: none !important; }
+    .header-controls, nav.tabs, .btn-ghost, .copy-link-btn { display: none !important; }
     .brand p { color: #333; }
     .graph-workspace { grid-template-columns: 1fr; }
     details.node-acc { break-inside: avoid; }
@@ -478,13 +520,13 @@
 <header>
   <div class="header-top">
     <div class="brand">
-      <h1>浙江中考全科知识图谱</h1>
-      <p>基于 Google Drive「中考」文件夹全量资料生成 · 交互式思维导图 · 高频易错排雷 · 掌握度追踪</p>
+      <h1>浙江中考全科知识图谱（直链交互版）</h1>
+      <p>基于 Google Drive「中考」文件夹全量资料生成 · 支持 #节点ID 锚点直达 · 高频易错排雷 · 掌握度追踪</p>
     </div>
     <div class="header-controls">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input id="searchInput" type="text" placeholder="搜索知识点/易错点（如：浮力、胆汁、宪法）..." />
+        <input id="searchInput" type="text" placeholder="搜索知识点/节点ID（如：浮力、m-func-2、宪法）..." />
       </div>
       <div class="progress-pill" title="已勾选掌握的知识节点进度（自动保存在本地浏览器）">
         <span id="progressText">已掌握 0/0</span>
@@ -499,6 +541,7 @@
 </header>
 
 <main id="app"></main>
+<div id="toast"></div>
 
 <script>
 const DATA = {"meta": {"title": "浙江中考全科知识图谱", "subtitle": "基于 Google Drive「中考」文件夹全量资料构建 · 涵盖五科核心脉络、跨模块关联与高频排雷", "totalScore": 620}, "subjects": [{"id": "math", "name": "数学", "score": "120分", "color": "#2563eb", "bgLight": "#eff6ff", "border": "#bfdbfe", "tagline": "通性通法筑底 · 模型触发 + 辅助线条件反射 + 分类讨论避坑", "driveFiles": ["2027年全效--（数学）中考学练测（36讲 / 17微专题 / 49易错防范）", "一轮复习 / 二轮复习 / 专项复习 / 三模", "压轴题专项-V5 & 中考数学专项 压轴题汇编解析版（浙江卷）", "数学_每日进度与错题日志"], "crossLinks": [{"from": "m-alg", "to": "m-func", "label": "方程的根 ↔ 函数交点；不等式解集 ↔ 图象位置"}, {"from": "m-func", "to": "m-geo", "label": "数形结合：坐标系动点、一线三垂直、函数最值"}, {"from": "m-geo", "to": "m-models", "label": "圆与四边形压轴 → 转化勾股/相似/三角函数"}], "modules": [{"id": "m-alg", "title": "数与代数底座", "badge": "第 1–8 讲", "summary": "代数运算准确度与方程不等式建模基础，严防符号、增根与隐含定义域失分。", "nodes": [{"id": "m-alg-1", "title": "数与式运算", "points": ["实数：数轴、绝对值几何意义、科学记数法、无理数估值与实数混合运算", "整式与因式分解：幂的运算、提公因式法、公式法（平方差/完全平方）、十字相乘", "分式：分式有意义条件（分母不为0）、通分约分、化简求值（代值必避增根）", "二次根式：被开方数非负条件、最简二次根式化简与混合运算"], "pitfalls": ["分式化简求值代入使原分母为0的数", "二次根式开方漏加绝对值符号", "因式分解不彻底"]}, {"id": "m-alg-2", "title": "方程(组)与不等式(组)", "points": ["一次方程(组)：消元法与行程/工程/销售应用建模", "分式方程：去分母化整式方程 → 必须检验是否为增根", "一元二次方程：配方法、公式法、因式分解法；根的判别式 Δ 与参数取值范围", "一元一次不等式(组)：数轴表示解集、含参不等式边界取等分析、方案设计优选"], "pitfalls": ["一元二次方程忽略二次项系数 a ≠ 0", "分式方程无解漏考虑整式方程无解与增根两种情况", "不等式两边乘除负数忘变号"]}]}, {"id": "m-func", "title": "函数建模中枢", "badge": "第 9–15 讲", "summary": "打通坐标系、三大函数图象性质与实际应用闭环（建模→解模→验证反思）。", "nodes": [{"id": "m-func-1", "title": "一次函数与反比例函数", "points": ["平面直角坐标系：点关于坐标轴/原点对称特征、平移规律", "一次函数：k、b 决定象限与增减性；图象平移“左加右减、上加下减”；分段收费与行程问题", "反比例函数：y = k/x (k ≠ 0) 增减性（须强调在各自象限内）、k 的几何意义（面积不变性）", "综合交点：一次与反比例联立解方程求交点，数形结合读不等式解集"], "pitfalls": ["反比例函数跨象限比较大小直接套用增减性", "忽略实际问题中自变量的取值范围"]}, {"id": "m-func-2", "title": "二次函数图像、最值与应用", "points": ["解析式三形式：一般式、顶点式、交点式灵活互化", "系数 a、b、c 与图象关系：开口、对称轴“左同右异”、与 y 轴交点、Δ 判与 x 轴交点数", "区间最值问题：根据对称轴与给定自变量区间的相对位置分类讨论", "实际应用：最大利润、抛物线拱桥/投篮轨迹、新能源续航里程建模与验算"], "pitfalls": ["抛物线平移方向左右记反", "定区间动轴或动区间定轴漏分情况讨论"]}]}, {"id": "m-geo", "title": "图形与几何主干", "badge": "第 16–34 讲", "summary": "以三角形、四边形、圆为载体，借助图形变换构造全等、相似与直角三角形求解。", "nodes": [{"id": "m-geo-1", "title": "三角形与解直角三角形", "points": ["相交线与平行线：三线八角导角、折线拐点作平行辅助线", "全等三角形：SAS、ASA、AAS、SSS、HL 判定与性质证明", "等腰与直角三角形：三线合一、勾股定理及逆定理、边角双解分类讨论", "相似三角形：平行线分线段成比例、A字/8字/一线三等角/子母型、位似变换", "锐角三角函数：30°/45°/60° 特殊角值、仰角/俯角/坡比/方向角测高测距"], "pitfalls": ["等腰三角形未指明腰底或顶角底角漏分类", "直角三角形未指明斜边漏分类", "坡比 i = h/l 误当斜坡长比"]}, {"id": "m-geo-2", "title": "四边形与圆的综合", "points": ["特殊四边形：平行四边形 → 矩形（折叠勾股方程） / 菱形（对角线垂直平分） / 正方形（全等旋转）", "圆的性质：垂径定理（构直角三角形求弦长/半径）、圆周角定理（同弧/直径对直角）", "直线与圆：切线判定（有交点连半径证垂直；无交点作垂直证半径）、切线长定理", "圆有关计算：弧长公式、扇形面积、圆锥侧面积与底面周长转化、圆+相似压轴"], "pitfalls": ["同一条弦所对圆周角有互补双解", "圆外一点引切线有两条", "尺规作图误用 SSA 判定唯一三角形"]}, {"id": "m-geo-3", "title": "图形变换、作图与统计概率", "points": ["尺规作图（五种基本作图）与三视图、正方体表面展开图还原", "三大变换：平移（对应线段平行相等）、轴对称（折叠不变量与将军饮马）、旋转（构手拉手）", "统计与概率：平均数/中位数（先排序）/众数/方差（稳定性）；列表法、树状图、几何面积概率"], "pitfalls": ["求中位数忘记先从小到大排序", "摸球放回与不放回概率混淆"]}]}, {"id": "m-models", "title": "压轴八大几何模型", "badge": "压轴提分核", "summary": "识别高频几何母型并形成辅助线条件反射，将综合压轴题拆解为标准通法。", "nodes": [{"id": "m-mod-1", "title": "构全等/相似四大模型", "points": ["手拉手模型：共顶点双等腰且顶角相等 → 连手拉手证全等/相似", "一线三等角 / 一线三垂直：同一直线三等角 → 构直角三角形全等或相似，常嵌入坐标系", "半角模型：大角夹半角（如90°夹45°）→ 旋转小角聚拢分散线段", "倍长中线 & 角平分线：一中点倍长、两中点中位；角平分线向两边作垂线或截长补短"], "pitfalls": ["旋转后忘记证三点共线（平角180°）", "坐标系中未注意线段长度与坐标正负符号转换"]}, {"id": "m-mod-2", "title": "最值与轨迹四大模型", "points": ["将军饮马模型：动点在定直线上求 PA+PB 最小 → 作对称点化折为直", "胡不归模型：动点在直线上求 PA + k·PB (k<1) 最小 → 构锐角三角函数转化为垂线段", "阿氏圆模型：动点在圆上求 PA + k·PB 最小 → 构子母相似转化带系数线段", "隐圆模型（定弦定角/定点定长）：90°对直径或定角对定弦还原圆心求极值"], "pitfalls": ["混用胡不归（直线上动点）与阿氏圆（圆上动点）", "隐圆轨迹未检查动点是否受边界限制"]}]}]}, {"id": "science", "name": "科学（物·化·生·地）", "score": "160分", "color": "#059669", "bgLight": "#ecfdf5", "border": "#a7f3d0", "tagline": "全科最高权重 · 原理公式链 + 物质能量转化网 + 实验变量控制", "driveFiles": ["浙江宁波科学中考专项冲刺（完整 1–35 讲 + 蛟川书院模拟/适应性卷）", "物理（全国版）一轮 22 讲 PPT & 检测卷 / 化学（全国版）一二轮", "2026中考科学一轮复习知识清单（物理/化学/生物知识点总结）", "2026中考科学易错题专项练习（19大易错点 + 3大压轴题） & 二轮复习讲练测", "科学_每日进度与错题日志"], "crossLinks": [{"from": "s-phy", "to": "s-chem", "label": "能量守恒与转化（化学能↔电能↔内能）及密度/压强联动"}, {"from": "s-chem", "to": "s-bio", "label": "呼吸/光合化学反应实质、酶催化与碳氧循环"}, {"from": "s-bio", "to": "s-geo", "label": "生态系统与气候地形、演化与地壳板块运动"}], "modules": [{"id": "s-phy", "title": "物理板块（力学 + 电磁双引擎）", "badge": "全国 22 讲 / 易错点 01–11", "summary": "科学合卷最大拉分阵地，聚焦受力分析、压强浮力、欧姆定律动态电路与电功率实验计算。", "nodes": [{"id": "s-phy-1", "title": "声、光、热与运动基础", "points": ["机械运动：刻度尺估读到分度值下一位、参照物相对性、s-t 与 v-t 图像读斜率/面积", "声现象：振动发声、介质传声（真空不能传声）、音调(频率)/响度(振幅)/音色三特性、噪声三控", "光与透镜：直线传播、反射与平面镜等大对称虚像、折射（空气角大）、凸透镜静态(1f分虚实/2f分大小)与动态规律、近凹远凸矫正", "物态与内能：六种物态变化吸放热、晶体熔化与沸腾恒温吸热；比热容 Q=cmΔt、四冲程内燃机、热值 Q=qm 与效率"], "pitfalls": ["“升高到”指末温，“升高了”指 Δt", "回声测距忘除以2", "晶体熔化/沸腾吸热温度不变"]}, {"id": "s-phy-2", "title": "力学主链：力、压强、浮力与机械", "points": ["质量与密度：天平左物右码（先游码归零再调螺母）、量筒俯大仰小、差值法测液体密度、m-V 图像", "运动与力：牛顿第一定律、惯性是属性不是力、二力平衡（同体）vs 相互作用力（异体）、静/滑动摩擦力分析", "压强体系：固体 p=F/S（柱体可用 p=ρgh）、液体 p=ρgh 与连通器、大气压（托里拆利）与流体流速大压强小", "浮力四法：称重法(G-F拉)、压力差法、阿基米德原理(ρ液gV排)、漂浮悬浮平衡法(F浮=G)；浮力秤与密度计", "功、能与简单机械：W=Fs、P=Fv、动能势能守恒转化、杠杆 F1l1=F2l2、滑轮组奇动偶定与机械效率 η"], "pitfalls": ["只有“匀速直线运动”或静止才合力为零", "漂浮物体受力平衡 F浮=G，不是 F浮>G", "不规则容器液体对底压力先算 p=ρgh 再算 F=pS"]}, {"id": "s-phy-3", "title": "电磁学压轴与能源信息", "points": ["电路与欧姆定律：串并联去表等效、滑动变阻器一上一下、动态电路“局部→整体→局部”、伏安/伏阻/安阻测电阻与电路故障排查", "电功率与焦耳定律：测小灯泡额定功率（不可求电阻平均值）、Q=I²Rt 通用、纯电阻 vs 非纯电阻（电动机 P热=I²R）、多挡位电热器", "生活用电与电和磁：火线进开关接灯尾、左零右火上接地、测电笔断路定位；安培定则、电磁继电器、电动机(通电受力) vs 发电机(电磁感应)", "信息材料能源：电磁波真空传播(3×10⁸m/s)、半导体/超导/纳米材料、能量转化方向性、核裂变(核电站) vs 核聚变(太阳能)"], "pitfalls": ["电阻 R=U/I 只表计算，与 U、I 无关", "小灯泡灯丝电阻随温度升高而增大，不可取平均值", "非纯电阻电路误用 Q=U²t/R"]}]}, {"id": "s-chem", "title": "化学板块（微观—酸碱盐—流程）", "badge": "宁波第 1–12 讲 / 易错点 12–17", "summary": "以复分解离子重组与金属活动性为核心，打通检验鉴别除杂、变质探究与四大工业流程。", "nodes": [{"id": "s-chem-1", "title": "物质分类、气体与溶液", "points": ["物质分类与微观符号：纯净物/混合物、单质/氧化物/酸碱盐、分子/原子/离子、元素周期表与化合价", "空气测氧与气体制取：红磷过量且冷却至室温读数；O₂/CO₂ 发生与收集装置、干燥除杂顺序（先除杂后干燥）", "溶解度与结晶：溶解度曲线读饱和/不饱和、陡升型用降温结晶（冬产硝）、平缓型用蒸发结晶（夏产盐）、质量分数配制"], "pitfalls": ["测氧用木炭/硫生成气体致误差，用镁条消耗氮气偏大", "CO₂ 不可用碱石灰干燥", "浓盐酸挥发/浓硫酸吸水致质量分数均变小"]}, {"id": "s-chem-2", "title": "酸碱盐转化、变质检验与工业流程", "points": ["酸碱盐与金属：复分解条件（沉淀/气体/水）、AgCl 与 BaSO₄ 不溶于水也不溶于酸；优先中和原则；铁置换只显 +2 价", "离子共存排雷：无色排除 Fe³⁺(黄)/Fe²⁺(浅绿)/Cu²⁺(蓝)；酸性隐含 H⁺；碱性隐含 OH⁻", "碱与氧化物变质：检 NaOH 变质程度须先加足量 CaCl₂/BaCl₂ 除尽 CO₃²⁻ 再测 OH⁻；有 CaO 时无法直接检原样是否含 Ca(OH)₂", "四大工业流程：粗盐提纯（Na₂CO₃ 必在 BaCl₂ 后、稀盐酸必在过滤后）、海水制镁（富集提纯）、海水制碱（先通 NH₃ 再通 CO₂）、污水回收银/铜"], "pitfalls": ["检 NaOH 变质程度误用 Ca(OH)₂ 会引入 OH⁻ 干扰", "粗盐提纯误用 KOH 代替 NaOH 引入 KCl 新杂质", "NH₄Cl 溶液直接蒸发结晶会受热分解"]}]}, {"id": "s-bio", "title": "生物板块（结构—代谢—调节—生态）", "badge": "宁波第 26–35 讲 / 易错点 18–19", "summary": "贯穿“结构与功能相适应”生命观，重点拿下显微镜、动植物代谢、神经激素稳态与生态免疫。", "nodes": [{"id": "s-bio-1", "title": "细胞层次与生物分类", "points": ["显微镜与装片：倒像“像偏哪往哪移”、高倍镜暗少且只调细准焦螺旋；洋葱滴清水碘液染、口腔滴生理盐水亚甲基蓝染、45°盖片防气泡", "细胞与层次：植物特有细胞壁/叶绿体/液泡；细菌原核无成形细胞核；真菌真核无叶绿体；病毒无细胞结构；植物无系统、动物有八大系统", "分类等级与类群：界门纲目科属种（种最小共同点最多）；孢子植物(藻/苔/蕨) vs 种子植物(裸/被)；脊椎动物五大类群呼吸/体温/生殖特征"], "pitfalls": ["像偏右下误向左上移片", "高倍镜下转动粗准焦螺旋压碎玻片", "把皮肤或叶误判为组织（实为器官）"]}, {"id": "s-bio-2", "title": "植物与人体新陈代谢", "points": ["植物三大作用：根毛吸水→木质部导管向上→99%气孔蒸腾；韧皮部筛管向下运有机物；缺N黄/缺P暗绿/缺K倒伏；光合(叶绿体存能) vs 呼吸(活细胞释能)", "绿叶造淀粉五步：暗处理耗尽原淀粉 → 部分遮光对照 → 酒精水浴脱色 → 清水漂洗滴碘液 → 冲净观察", "人体四大系统：小肠主消化吸收（胆汁不含消化酶）；肺泡与组织扩散换气；体/肺循环（肺动脉流静脉血、肺静脉流动脉血）；肾小球滤过原尿 → 肾小管全吸收葡萄糖成终尿"], "pitfalls": ["探究温度对淀粉酶活性影响必须先分别水浴保温再混合", "尿现血细胞/蛋白质为肾小球病变，现葡萄糖为肾小管或胰岛素问题", "血液经肾脏后氧气和尿素均减少"]}, {"id": "s-bio-3", "title": "调节、生殖进化与生态健康", "points": ["生命活动调节：植物向性(定向如向光) vs 感性(不定向如含羞草)；反射弧五环节；生长激素/甲状腺激素/胰岛素；产热(静内脏/动骨骼肌)=散热(皮肤)", "生殖遗传进化：子房→果实、胚珠→种子；种子萌发需水分/空气/适温；输卵管受精、子宫胎盘发育；染色体>DNA>基因；变异不定向、自然选择定向", "生态与免疫健康：个体→种群→群落→生态系统→生物圈；食物链起点必为生产者；能量单向递减、物质循环；三道免疫防线、传染病三环节、急救近心端结扎"], "pitfalls": ["食物链误写阳光或细菌真菌（分解者）", "混淆病原体（致病生物）与传染源（患病/携带者）", "反射弧传入受损无感无反应，传出受损有感无反应"]}]}, {"id": "s-geo", "title": "自然地理板块（地球与宇宙）", "badge": "宁波第 25 讲", "summary": "建立空间几何模型与板块演化逻辑，遇航天热点题先“剥壳审题”再定学科内核。", "nodes": [{"id": "s-geo-1", "title": "太阳、日地月与地球演化", "points": ["太阳大气三层：光球层（黑子，11年周期）、色球层（耀斑）、日冕层（太阳风）", "地球运动：自转俯视图“北逆南顺”；公转产生四季与正午太阳高度变化（浙江在北回归线以北，全年无直射）", "日食与月食：基于光沿直线传播，月球居中挡太阳为日食，地球居中本影遮月为月食；月相周期变化", "地球演化：大陆漂移 → 海底扩张（离洋中脊越远岩石年龄越老，动力来自软流层岩浆活动）→ 板块构造与火山地震"], "pitfalls": ["误以为浙江夏季有太阳直射", "海底扩张岩石年龄远近记反", "见空间站题盲套天文（常考物理力学或生物生殖）"]}]}]}, {"id": "chinese", "name": "语文", "score": "120分", "color": "#d97706", "bgLight": "#fffbeb", "border": "#fde68a", "tagline": "任务群语用 · 2024新版12部名著 + 阅读踩分思维链 + 作文细节升级", "driveFiles": ["专题 01–11 基础、古诗文、现代文与作文必备讲义", "文言文高频考点攻略 学案 / 诗词鉴赏 / 名著阅读 / 阅读理解专项训练", "写作专题训练（含十大母题读写摘抄逆袭宝典）", "杭州中考语文历年真题（2008-2026） & 语文_每日进度与错题日志"], "crossLinks": [{"from": "c-base", "to": "c-mod", "label": "修辞与表现手法直接构成现代文与古诗词赏析术语库"}, {"from": "c-anc", "to": "c-write", "label": "古诗文名句与名著人物事迹反哺作文素材挂载"}], "modules": [{"id": "c-base", "title": "语言基础与任务群语用", "badge": "专题 01–05", "summary": "告别孤立刷题，在真实牌匾、新闻与字源语境中落实字词、标点、病句与修辞运用。", "nodes": [{"id": "c-base-1", "title": "字词、标点、病句与修辞", "points": ["字音字形与词语：多音字以义定音、形近字溯源辨析、成语语境义/褒贬色彩/适用对象", "标点符号：问号（无疑而问不用）、引号与句末点号位置、顿号与逗号层级", "六大病句：语序不当、搭配不当、成分残缺/赘余、结构混乱（句式杂糅）、表意不明、不合逻辑", "修辞与手法：比喻/拟人/排比/对比/衬托/托物言志/欲扬先抑/借景抒情"], "pitfalls": ["关联词主语同放前、主语异放后易致语序不当", "“避免不再发生”双重否定逻辑颠倒"]}]}, {"id": "c-anc", "title": "古诗文与 2024 新版 12 部名著", "badge": "专题 06–08", "summary": "狠抓课内实虚词迁移课外与情境默写；紧盯统编教材新版名著变动清单。", "nodes": [{"id": "c-anc-1", "title": "古诗词与文言文迁移", "points": ["古诗词鉴赏：抓典型意象 → 定表现手法 → 扣作者生平答情感主旨；主题情境式精准默写", "文言实词与六大虚词：一词多义/古今异义/通假/活用；吃透“而、以、于、之、其、为”高频用法", "文言直译五字法：留（专名）、删（无义虚词）、补（省略成分）、换（单音变双音）、调（倒装句）"], "pitfalls": ["默写错别字导致整句失分", "课外文言文孤立猜词，未联想课内学过的同源义项"]}, {"id": "c-anc-2", "title": "2024新版统编 12 部必读名著", "points": ["七年级：《朝花夕拾》《西游记》《骆驼祥子》《钢铁是怎样炼成的》", "八年级：《红星照耀中国》、新增《红岩》、新增《经典常谈》、《昆虫记》", "九年级：《简·爱》、新增《唐诗三百首》、《水浒传》、《儒林外史》", "考查方式：人物立体画像、核心情节关联、跨作品对比阅读、面向特定读者撰写推荐语"], "pitfalls": ["旧清单《海底两万里》《艾青诗选》《傅雷家书》已移出核心必读，须重点补强《红岩》《唐诗三百首》《经典常谈》"]}]}, {"id": "c-mod", "title": "现代文阅读踩分思维链", "badge": "专题 09", "summary": "看分定点数，用标准踩分公式框定答题维度，再紧贴文本细节落实得分。", "nodes": [{"id": "c-mod-1", "title": "记叙文 / 散文 / 小说", "points": ["情节概括：人物 + 情境 + 核心事件 + 结果/情感", "词句赏析三步法：手法/描写角度 + 内容（写出了对象的什么特征） + 效果与情感主旨", "句段作用双维度：内容作用（写了什么/情感） + 结构作用（引出/悬念/过渡/照应/点题）", "标题五角度：内容、主旨、线索结构、修辞手法、吸引读者/情感基调", "人物形象：2–3个精准性格品质词 + 文本具体事件佐证"], "pitfalls": ["只贴修辞标签不结合文本内容", "问段落作用漏答结构层", "情感表达空喊口号不具体"]}, {"id": "c-mod-2", "title": "说明文、议论文与非连续性文本", "points": ["说明文限制词能否删去四步法：表态不能删 → 释义（表范围/程度/估计） → 删后与事实不符/太绝对 → 体现语言准确性严密性", "议论文：中心论点必为完整判断句（看标题与首尾段）；论证思路按“首先提出 → 接着运用…方法论证 → 最后总结”", "非连续性文本：精准筛选比对多则图文材料信息，按题目身份情境提出合理建议"], "pitfalls": ["把修辞句或疑问句直接抄作议论文中心论点", "说明方法作用漏结合说明对象的具体特征"]}]}, {"id": "c-write", "title": "写作（50分）与卷面书写（3分）", "badge": "专题 10–11", "summary": "围绕成长感悟、亲情、文化传承与辩证思考，用具体细节与“以小见大”拿一类文。", "nodes": [{"id": "c-write-1", "title": "审题立意、结构与素材挂载", "points": ["审题抓题眼：辨析材料中的辩证关系（如得与失、循环与成长、快与慢），立意真挚深刻", "结构张力：善用“以小见大”（借微小物件/生活瞬间承载大情感）与“先抑后扬”", "细节描写升级：动作拆解、感官叠加、环境烘托，替代干瘪抒情", "卷面书写：保持字迹工整、段落匀称，稳拿 3 分书写分并提升阅卷印象"], "pitfalls": ["开头铺垫过长迟迟不入题", "强行套作脱离题干关键词或辩证内核"]}]}]}, {"id": "english", "name": "英语", "score": "120分", "color": "#7c3aed", "bgLight": "#f5f3ff", "border": "#ddd6fe", "tagline": "语法决策树 + 语篇精准定位 + 12类书面表达升级迁移", "driveFiles": ["2025人教版七八九上下册单词短语句子背诵默写表", "初中英语语法讲义+练习 / 李辉中考英语视频讲义", "中考英语完形+阅读+任务型专项训练 / 首字母填空专项", "英语作文提分班（第01–12讲课件/讲义/模板/押题/题本）", "英语_每日进度与错题日志"], "crossLinks": [{"from": "e-vocab", "to": "e-read", "label": "词性派生与不规则动词直接支撑首字母/语法填空与完形"}, {"from": "e-gram", "to": "e-write", "label": "三大复合句与被动语态直接反哺书面表达高分升级句型"}], "modules": [{"id": "e-vocab", "title": "词汇、短语与词形底座", "badge": "词汇运用 15分 / 语法 10分", "summary": "夯实课标高频词汇、一词多义、词性派生转换及不规则动词，守住基础拼写盘。", "nodes": [{"id": "e-vocab-1", "title": "词块积累与词形变换", "points": ["人教版七八九核心词块：动词固定搭配（look forward to doing / be used to doing / prevent sb. from doing）", "词性转换链：名/动/形/副派生变形、比较级最高级不规则变化、序数词拼写", "易混动词群辨析：四“花费”(take/cost/pay/spend)、四“穿戴”、四“说”、四“看”、三“借”、三“到达”、四“参加”"], "pitfalls": ["介词后动词漏变 -ing", "不及物动词中式直译漏介词（如 move to Beijing）"]}]}, {"id": "e-gram", "title": "核心语法决策树", "badge": "词法 / 时态语态 / 从句", "summary": "以九大词性为根基，建立“标志词/语境 → 结构变形 → 中考挖坑点”的决策反射。", "nodes": [{"id": "e-gram-1", "title": "介词、情态动词与时态语态", "points": ["介词辨析：时间 at/on/in/since/for/in+时间段(将来时)；方位 over/above/in front of vs in the front of；except(减) vs besides(加)", "情态动词：表推测 must(肯定一定) / can't(否定不可能) / might(可能)；Must 问句否定答 needn't / don't have to", "八大时态：since 配现在完成时；时间/条件状语从句严守“主将从现”", "被动语态：be + done 各时态变形；感官/使役动词变被动必须还原 to；四类“主动表被动”（系动词、sell/wash/write+well、won't shut、begin/end）"], "pitfalls": ["if/when 状语从句误用将来时", "感官/使役动词变被动漏加 to", "主动表被动误改为被动语态"]}, {"id": "e-gram-2", "title": "简单句、非谓语与三大复合句", "points": ["简单句特例：感叹句三步法（去主谓 → 看名/形定 What/How → 单数可数加 a/an）；反意疑问句（含 few/never 前否后肯、祈使句、Let's vs Let us）", "非谓语动词：不定式 to do（目的/将来）、动名词 doing（主/宾/介词后）、分词（主动 -ing / 被动 -ed）", "三大复合句：宾语从句陈述语序与 whether 特例；状语从句逻辑连词；定语从句两步法（先行词+从句成分）与只用 that 情况"], "pitfalls": ["宾语从句写成疑问语序", "定语从句先行词为不定代词或被 only/最高级修饰误用 which"]}]}, {"id": "e-read", "title": "听力、阅读与语篇专项", "badge": "听力20 + 阅读40 + 完形15", "summary": "以长难句主干剥离、上下文复现逻辑与精准线索定位拿下全卷三分之二分值。", "nodes": [{"id": "e-read-1", "title": "听力与阅读理解 / 任务型阅读", "points": ["听力理解（20分）：放音前抢读题干划关键词，关注英美混音连读与时间/人物细节速记", "应用文与说明文阅读：直接细节用线索句定位法、数字计算题逐项核算、长难句用括号法去修饰留主干", "记叙文与推理判断：立足文本找依据，排除绝对化与无中生有项；写作目的看首尾段与小标题", "任务型阅读（10分）：还原句子抓指代词与段际衔接；回答问题忠实原文并严格控词数"], "pitfalls": ["推理题过度脑补脱离原文依据", "任务型阅读回答超出字数限制或漏改人称"]}, {"id": "e-read-2", "title": "完形填空与首字母填空", "points": ["完形填空（15分）：通读定感情基调，高频抓因果/转折逻辑连词、同词/近义词上下文复现、跨文化语境", "首字母填空：预判空格词性 → 结合前后语义与固定搭配锁定词根 → 检查时态、语态、单复数、大小写"], "pitfalls": ["首字母填空只猜对意思却写错词形（漏 -s/-ed/-ly 或不规则变化）"]}]}, {"id": "e-write", "title": "12 类书面表达矩阵", "badge": "书面表达 20分", "summary": "全面覆盖 7 类应用文与看图/图表/读写综合，用复合句与地道词块冲刺高档作文。", "nodes": [{"id": "e-write-1", "title": "应用文与图画/图表作文策略", "points": ["7类高频应用文（第03–09讲）：邀请信、感谢信、建议信、申请信、通知、发言稿、电子邮件", "看图/图画作文（寓言故事）：一般过去时为主，按图分步叙事 + 连接词过渡 + 结尾升华感悟", "图表作文（调查报告）：第一段客观总述数据比例 → 第二段结合自身经历阐述原因 → 第三段提出建议", "提分升级：审清人称时态、覆盖全部要点、替换 good/important 等单一词汇、自然嵌入 2–3 句从句或非谓语高分句型"], "pitfalls": ["漏写题目给出的次要提示点", "中式直译造成双谓语或时态前后混乱"]}]}]}, {"id": "society", "name": "社会（史·道法·地）", "score": "100分（闭卷）", "color": "#dc2626", "bgLight": "#fef2f2", "border": "#fecaca", "tagline": "2026全面闭卷首考 · 综合题升至54分 · 时空因果链 + 材料转术语", "driveFiles": ["一轮复习（社会讲义） & 一轮复习（作业本）", "二轮复习（社会讲义） & 二轮复习第一讲答案（政治制度史专题）", "杭州中考社会历年真题（2011-2026）", "社会_每日进度与错题日志"], "crossLinks": [{"from": "soc-his", "to": "soc-pol", "label": "历史制度演变与民族精神 ↔ 道法宪法制度、文化自信与共同富裕"}, {"from": "soc-geo", "to": "soc-his", "label": "地理空间与丝路/区位 ↔ 历史文明交流、边疆治理与全球化"}, {"from": "soc-geo", "to": "soc-pol", "label": "区域生态与资源安全 ↔ 道法绿色发展、可持续发展与人类命运共同体"}], "modules": [{"id": "soc-his", "title": "历史纵横主干（权重 40.4%）", "badge": "第一权重 · 承包压轴论述", "summary": "以时空坐标与因果影响链贯通古今中外，二轮重点攻克“政治制度史”与史论结合论述题。", "nodes": [{"id": "soc-his-1", "title": "中国古代政治制度与大一统", "points": ["制度演进：西周分封制 → 秦中央集权与郡县制 → 汉武帝“推恩令”与儒家主流化 → 隋创唐善宋发展的科举制与三省六部制 → 宋崇文抑武/分权 → 元行省制 → 明废丞相、清强化君权", "边疆治理与对外：清代设台湾府、驻藏大臣、伊犁将军、改土归流；明清闭关锁国导致落后于世界潮流", "主线规律：君权不断加强、相权不断削弱；中央权力加强、地方权力削弱；追求统一始终是历史主旋律"], "pitfalls": ["混淆隋朝开创科举制（打破世家垄断）与唐宋完善", "闭关锁国是严格限制对外贸易，不是完全断绝"]}, {"id": "soc-his-2", "title": "中国近现代救亡与复兴", "points": ["列强侵华四节点：鸦片战争(《南京条约》开始沦为) → 第二次鸦片战争(加深) → 甲午战争(《马关条约》大大加深) → 八国联军(《辛丑条约》完全沦为)", "近代化探索四阶梯：洋务运动（学器物，近代化开端）→ 戊戌变法/辛亥革命（学制度，结束两千多年封建帝制）→ 新文化运动（学思想）——由表及里、层层递进", "党史与复兴：五四运动（新民主主义革命开端）→ 建党 → 南昌/秋收起义与井冈山农村包围城市 → 遵义会议与长征精神 → 抗战（平型关/台儿庄）→ 建国、一五计划 → 十一届三中全会与改革开放（家庭联产承包、特区、市场经济体制）"], "pitfalls": ["混淆“中国近代史开端（鸦片战争）”与“中国近代化开端（洋务运动）”", "辛亥革命推翻的是“封建帝制（君主专制）”，不是“封建制度”"]}, {"id": "soc-his-3", "title": "世界史、中外对比与论述题模板", "points": ["资本主义确立与扩展：古希腊民主、文艺复兴 → 英国君主立宪、美国独立战争与1787宪法/南北战争、法国《人权宣言》与拿破仑 → 俄1861改革、日明治维新", "科技革命与改革对比：蒸汽时代 → 电气时代 → 信息时代；新经济政策、罗斯福新政、中国改革开放均印证“改革立足国情推动文明发展”", "中外革命道路对比：俄国十月革命（中心城市武装起义） vs 中国井冈山道路（农村包围城市）", "历史论述题三段式（8–10分）：明确正向观点 → 跨时空史实 + 说明（史论结合） → 总结升华"], "pitfalls": ["判断题见“彻底/消除/拒绝/必然”等绝对词高度警惕", "论述题只堆砌史实不做说明，或观点与史实脱节"]}]}, {"id": "soc-pol", "title": "道德与法治映射网（权重 38.3%）", "badge": "闭卷术语一字不可差", "summary": "建立“材料关键词 → 教材规范观点 → 多主体分点作答”的精准映射反射。", "nodes": [{"id": "soc-pol-1", "title": "宪法、制度与国家机关（易混精辨）", "points": ["制度区分：根本制度=社会主义制度；根本政治制度=人民代表大会制度；三项基本政治制度=多党合作和政治协商、民族区域自治、基层群众自治", "三项基本经济制度：公有制为主体多种所有制共同发展 + 按劳分配为主体多种分配方式并存 + 社会主义市场经济体制", "五大国家机关：人大(权力)、政府(行政/严格执法)、法院(审判)、检察院(法律监督，与法院合称司法机关/公正司法)、监察委(监察)", "核心定位词：宪法(根本法)、依宪治国(核心)、创新(引领发展第一动力)、爱国主义(民族精神核心)、人身自由权(最基本权利)"], "pitfalls": ["混答根本制度与根本政治制度", "人民政协不行使国家机关职权", "把监察委混入司法机关", "混淆民主决策（事前征求意见）与民主监督（事后批评举报）"]}, {"id": "soc-pol-2", "title": "高质量发展与大题三步定位法", "points": ["高频主干：全过程人民民主、全面依法治国（十六字方针）、改革开放与共同富裕、生态文明、文化自信与人类命运共同体", "维权四途径：协商 → 调解 → 仲裁 → 诉讼；犯罪三特征：严重社会危害性、刑事违法性、应受刑罚处罚性", "大题三步定位法：圈材料关键词定课本板块 → 抓设问定题型（是什么/为什么/怎么做）→ 按“分值÷2+1”分点；做法按“国家/政府 → 社会/企业 → 青少年”展开"], "pitfalls": ["用口语化大白话替代教材规范踩分术语", "照抄观点不结合材料具体案例"]}]}, {"id": "soc-geo", "title": "人文与区域地理框架（权重 21.3%）", "badge": "13–14分高密度大题", "summary": "夯实读图三件套，用人地协调双框架紧扣图例与数据进行区域分析。", "nodes": [{"id": "soc-geo-1", "title": "读图硬技能与区域人地分析", "points": ["读图三件套：指向标定向、经纬网（经线南北/纬线东西取劣弧、对跖点）、比例尺详略、等高线地形判读（山脊/山谷/陡崖/鞍部）", "气候判读：南北半球气温极值相反（北7高1低，南1高7低）；掌握地中海气候(30°–40°西岸)、温带海洋性气候(40°–50°西岸)等典型分布", "区域自然条件四分法：气候 + 地形 + 土壤 + 水源 → 推演对农业、工业、交通、聚落民居的影响", "资源与生态对策三分法：开源（寻找替代/跨区调配） + 节流（科技提效/循环利用） + 管理（立法监管/宣传），紧扣图中具体数据作答"], "pitfalls": ["有指向标图仍按“上北下南”读错方向", "区域大题背诵空泛模板，未引用图中地形/气候/降水具体数据"]}]}]}]};
@@ -547,6 +590,38 @@ function toggleAllDetails(open) {
   document.querySelectorAll("details.node-acc").forEach(d => d.open = open);
 }
 
+function setHashSilently(hashVal) {
+  try {
+    const target = hashVal ? "#" + hashVal : "#overview";
+    if (window.location.hash !== target) {
+      history.replaceState(null, "", target);
+    }
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function copyNodeLink(nodeId) {
+  const base = window.location.href.split("#")[0];
+  const url = base + "#" + nodeId;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast("已复制直链：#" + nodeId);
+    }).catch(() => {
+      prompt("请复制该节点直链：", url);
+    });
+  } else {
+    prompt("请复制该节点直链：", url);
+  }
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -577,11 +652,12 @@ function renderTabs() {
   `).join("");
 }
 
-function switchTab(tabId, nodeId = null) {
+function switchTab(tabId, nodeId = null, skipScroll = false) {
   state.activeTab = tabId;
   state.selectedNodeId = nodeId;
+  setHashSilently(nodeId || tabId);
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function buildOverviewSVG() {
@@ -601,7 +677,6 @@ function buildOverviewSVG() {
   DATA.subjects.forEach((s, idx) => {
     const pos = positions[idx];
     const mx = (cx + pos.x) / 2;
-    const my = (cy + pos.y) / 2;
     edges += `<path d="M ${cx} ${cy} Q ${mx} ${cy} ${pos.x} ${pos.y}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-opacity="0.45" />`;
 
     const modText = s.modules.map(m => m.title.split("（")[0]).slice(0, 3).join(" · ");
@@ -615,7 +690,6 @@ function buildOverviewSVG() {
     `;
   });
 
-  // Cross-subject dashed synergy lines
   edges += `<path d="M 185 85 Q 520 25 855 85" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" />`;
   edges += `<text x="520" y="42" text-anchor="middle" font-size="11" fill="#64748b">数理跨学科建模（函数×物理密度/电路/力学）</text>`;
 
@@ -632,7 +706,6 @@ function buildOverviewSVG() {
 }
 
 function buildSubjectSVG(subj) {
-  // Left-to-right layered mindmap: Center Subject -> Modules -> Knowledge Nodes
   const totalNodes = subj.modules.reduce((acc, m) => acc + m.nodes.length, 0);
   const rowHeight = 64;
   const topPad = 36;
@@ -646,7 +719,6 @@ function buildSubjectSVG(subj) {
   let svgEdges = "";
   let svgNodes = "";
   let currentY = topPad;
-
   const modPositions = {};
 
   subj.modules.forEach((m) => {
@@ -661,10 +733,8 @@ function buildSubjectSVG(subj) {
     const my = (startY + 24 + endY) / 2;
     modPositions[m.id] = { x: modX, y: my };
 
-    // Edge Root -> Module
     svgEdges += `<path d="M ${rootX + 70} ${rootY} C ${rootX + 140} ${rootY}, ${modX - 150} ${my}, ${modX - 108} ${my}" fill="none" stroke="${subj.color}" stroke-width="2.4" stroke-opacity="0.55" />`;
 
-    // Edges Module -> Nodes
     nodeYs.forEach(({ node, y }) => {
       const isSelected = state.selectedNodeId === node.id;
       const isDone = !!state.mastered[node.id];
@@ -672,19 +742,18 @@ function buildSubjectSVG(subj) {
 
       const fill = isSelected ? subj.bgLight : (isDone ? "#f0fdf4" : "#ffffff");
       const stroke = isSelected ? subj.color : (isDone ? "#22c55e" : "#cbd5e1");
-      const label = node.title.length > 15 ? node.title.slice(0, 15) + "…" : node.title;
+      const label = node.title.length > 14 ? node.title.slice(0, 14) + "…" : node.title;
       const prefix = isDone ? "✓ " : "";
 
       svgNodes += `
         <g class="graph-node ${isSelected ? 'selected' : ''}" onclick="selectNode('${node.id}')">
           <rect x="${nodeX - 135}" y="${y - 22}" width="270" height="44" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 2.5 : 1.5}" />
           <text x="${nodeX - 120}" y="${y + 5}" font-size="13" font-weight="600" fill="${isDone ? '#166534' : '#0f172a'}">${escapeHtml(prefix + label)}</text>
-          <text x="${nodeX + 122}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${node.points.length}点</text>
+          <text x="${nodeX + 122}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b">#${escapeHtml(node.id)}</text>
         </g>
       `;
     });
 
-    // Module box
     const modTitle = m.title.length > 13 ? m.title.slice(0, 13) + "…" : m.title;
     svgNodes += `
       <g class="graph-node" onclick="selectNode('${m.nodes[0].id}')">
@@ -696,7 +765,6 @@ function buildSubjectSVG(subj) {
     currentY += 18;
   });
 
-  // Cross-links between modules (dashed arc on left side of modules)
   if (subj.crossLinks) {
     subj.crossLinks.forEach((cl, idx) => {
       const p1 = modPositions[cl.from];
@@ -708,7 +776,6 @@ function buildSubjectSVG(subj) {
     });
   }
 
-  // Root subject node
   svgNodes += `
     <g>
       <rect x="${rootX - 70}" y="${rootY - 36}" width="140" height="72" rx="16" fill="${subj.color}" />
@@ -720,29 +787,40 @@ function buildSubjectSVG(subj) {
   return `<svg class="mindmap" viewBox="0 0 ${width} ${height}">${svgEdges}${svgNodes}</svg>`;
 }
 
-function selectNode(nodeId) {
+function selectNode(nodeId, flashDetail = false) {
   state.selectedNodeId = nodeId;
+  setHashSilently(nodeId);
   render();
+  if (flashDetail) {
+    setTimeout(() => {
+      const detailCard = document.querySelector(".detail-card");
+      if (detailCard) {
+        detailCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        detailCard.classList.remove("deep-linked-flash");
+        void detailCard.offsetWidth;
+        detailCard.classList.add("deep-linked-flash");
+      }
+    }, 60);
+  }
 }
 
 function renderSearchResults(q) {
   const hits = [];
-  const lq = q.toLowerCase();
+  const lq = q.toLowerCase().replace(/^#/, "");
   getAllNodes().forEach(item => {
     const hay = [
+      item.node.id,
       item.subject.name,
       item.module.title,
       item.node.title,
       ...item.node.points,
       ...item.node.pitfalls
     ].join(" ").toLowerCase();
-    if (hay.includes(lq)) {
-      hits.push(item);
-    }
+    if (hay.includes(lq)) hits.push(item);
   });
 
   if (!hits.length) {
-    return `<div class="search-panel"><h3>未找到包含 “${escapeHtml(q)}” 的知识节点</h3><p style="font-size:13px;color:var(--muted);margin-top:6px;">试试搜索更短的关键词，如：函数、浮力、酸碱盐、胆汁、从句、宪法、近代化。</p></div>`;
+    return `<div class="search-panel"><h3>未找到包含 “${escapeHtml(q)}” 的知识节点</h3><p style="font-size:13px;color:var(--muted);margin-top:6px;">试试搜索更短的关键词或节点 ID，如：函数、浮力、m-func-2、s-bio-2、宪法。</p></div>`;
   }
 
   return `
@@ -755,9 +833,10 @@ function renderSearchResults(q) {
         const matchedPoint = h.node.points.find(p => p.toLowerCase().includes(lq)) || h.node.pitfalls.find(p => p.toLowerCase().includes(lq)) || h.node.points[0];
         return `
           <div class="search-hit" onclick="jumpToHit('${h.subject.id}', '${h.node.id}')">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">
               <span class="badge" style="background:${h.subject.bgLight};color:${h.subject.color};">${escapeHtml(h.subject.name)}</span>
               <strong style="font-size:14px;">${highlightText(h.node.title, q)}</strong>
+              <span class="node-id-pill">#${escapeHtml(h.node.id)}</span>
               <span style="font-size:12px;color:var(--muted);">· ${escapeHtml(h.module.title)}</span>
             </div>
             <div style="font-size:12.5px;color:#475569;">${highlightText(matchedPoint, q)}</div>
@@ -777,7 +856,17 @@ function clearSearch() {
 function jumpToHit(subjectId, nodeId) {
   state.activeTab = subjectId;
   state.selectedNodeId = nodeId;
+  setHashSilently(nodeId);
   render();
+  setTimeout(() => {
+    const detailCard = document.querySelector(".detail-card");
+    if (detailCard) {
+      detailCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      detailCard.classList.remove("deep-linked-flash");
+      void detailCard.offsetWidth;
+      detailCard.classList.add("deep-linked-flash");
+    }
+  }, 60);
 }
 
 function renderOverview() {
@@ -803,7 +892,7 @@ function renderOverview() {
     <div class="full-map-box">
       <div class="card-header">
         <h3>五科知识图谱全景导航（点击任意学科进入交互式图谱）</h3>
-        <span>浙江中考省统考 · 620分体系</span>
+        <span>支持 #节点ID 锚点直达 · 省统考 620分</span>
       </div>
       <div class="svg-wrap">${buildOverviewSVG()}</div>
     </div>
@@ -811,11 +900,11 @@ function renderOverview() {
     <div class="overview-grid">${cards}</div>
 
     <div class="cross-links-box">
-      <h3>🗂️ Google Drive「中考」文件夹使用闭环建议</h3>
+      <h3>🔗 在线锚点直达与错题挂树使用说明</h3>
       <div class="link-tags">
-        <div class="link-tag"><strong>1. 跟着学校进度调资料：</strong>科学「宁波专项冲刺」1–35讲全套齐备（文件夹名自带 √ 忽略即可），复习到哪一讲直接对号刷题。</div>
-        <div class="link-tag"><strong>2. 激活 00_每日进度与错题日志：</strong>把每天卡壳错题按本图谱节点归位写入日志，周末同步至 NotebookLM 生成闪卡与微测验。</div>
-        <div class="link-tag"><strong>3. 勾选本页掌握度：</strong>点击每个知识点旁的复选框，自动缓存在本地浏览器，随时查看五科薄弱空白区。</div>
+        <div class="link-tag"><strong>1. 支持 #节点ID 直链：</strong>部署到 GitHub Pages / Cloudflare Pages 后，访问 <code>你的网址#s-phy-2</code> 即可自动切换学科、选中节点并高亮滚动。</div>
+        <div class="link-tag"><strong>2. 与苏格拉底导师联动：</strong>把部署后的基础网址发给 Gemini 更新技能配置，此后每道空题解析与错题日志都能一键直达本图谱。</div>
+        <div class="link-tag"><strong>3. 本地进度追踪：</strong>勾选任意节点的掌握状态会自动保存在浏览器本地，随时定位未掌握节点。</div>
       </div>
     </div>
   `;
@@ -833,11 +922,14 @@ function renderSubjectView(subj) {
     <div class="detail-title-row">
       <div>
         <span class="badge" style="background:${subj.bgLight};color:${subj.color};margin-bottom:6px;display:inline-block;">${escapeHtml(activeItem.module.title)} · ${escapeHtml(activeItem.module.badge)}</span>
-        <h4>${escapeHtml(activeItem.node.title)}</h4>
+        <h4>${escapeHtml(activeItem.node.title)}<span class="node-id-pill">#${escapeHtml(activeItem.node.id)}</span></h4>
       </div>
-      <button class="mastery-toggle ${isDone ? 'done' : ''}" onclick="toggleMastery('${activeItem.node.id}')">
-        ${isDone ? '✅ 已掌握' : '⬜ 标记已掌握'}
-      </button>
+      <div class="detail-actions">
+        <button class="copy-link-btn" onclick="copyNodeLink('${activeItem.node.id}')" title="复制该知识节点的 #锚点直链">🔗 复制直链</button>
+        <button class="mastery-toggle ${isDone ? 'done' : ''}" onclick="toggleMastery('${activeItem.node.id}')">
+          ${isDone ? '✅ 已掌握' : '⬜ 标记已掌握'}
+        </button>
+      </div>
     </div>
     <div class="detail-section">
       <h5>📌 核心知识点与解题脉络</h5>
@@ -872,13 +964,14 @@ function renderSubjectView(subj) {
       ${m.nodes.map(n => {
         const checked = !!state.mastered[n.id];
         return `
-          <details class="node-acc" open>
+          <details class="node-acc" id="card-${n.id}" open>
             <summary>
               <span class="acc-left">
                 <input type="checkbox" class="check-inline" ${checked ? 'checked' : ''} onclick="toggleMastery('${n.id}', event)" />
                 <span style="${checked ? 'text-decoration:line-through;color:#64748b;' : ''}">${highlightText(n.title, state.searchQuery)}</span>
+                <span class="node-id-pill">#${escapeHtml(n.id)}</span>
               </span>
-              <span style="font-size:12px;color:${subj.color};" onclick="selectNode('${n.id}'); event.preventDefault();">图谱定位 ↗</span>
+              <span style="font-size:12px;color:${subj.color};" onclick="selectNode('${n.id}', true); event.preventDefault();">图谱定位 ↗</span>
             </summary>
             <div class="acc-content">
               <ul>
@@ -917,7 +1010,7 @@ function renderSubjectView(subj) {
       <div class="detail-card">
         <div class="card-header">
           <h3>节点详情与高频避坑</h3>
-          <span>支持本地保存复习进度</span>
+          <span>支持 #锚点直达与一键复制直链</span>
         </div>
         <div class="detail-body">${detailHtml}</div>
       </div>
@@ -951,7 +1044,43 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   render();
 });
 
-render();
+function applyHashRoute() {
+  const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+  if (!raw || raw === "overview") {
+    state.activeTab = "overview";
+    state.selectedNodeId = null;
+    render();
+    return;
+  }
+  const subjMatch = DATA.subjects.find(s => s.id === raw);
+  if (subjMatch) {
+    state.activeTab = subjMatch.id;
+    state.selectedNodeId = subjMatch.modules[0].nodes[0].id;
+    render();
+    return;
+  }
+  const nodeMatch = getAllNodes().find(item => item.node.id === raw);
+  if (nodeMatch) {
+    state.activeTab = nodeMatch.subject.id;
+    state.selectedNodeId = nodeMatch.node.id;
+    render();
+    setTimeout(() => {
+      const detailCard = document.querySelector(".detail-card");
+      if (detailCard) {
+        detailCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        detailCard.classList.remove("deep-linked-flash");
+        void detailCard.offsetWidth;
+        detailCard.classList.add("deep-linked-flash");
+      }
+      showToast("已定位至：" + nodeMatch.subject.name + " · " + nodeMatch.node.title);
+    }, 80);
+    return;
+  }
+  render();
+}
+
+window.addEventListener("hashchange", applyHashRoute);
+applyHashRoute();
 </script>
 </body>
 </html>
